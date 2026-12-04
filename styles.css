@@ -506,7 +506,8 @@ html, body {
 .album-progress-track { height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.18); }
 .album-progress-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f1b9ff, #fff); box-shadow: 0 0 10px rgba(227,157,255,.7); }
 .album-time-row { display: flex; justify-content: space-between; margin-top: 5px; color: rgba(255,255,255,.52); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.album-lyrics-list { min-width: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 11px; list-style: none; margin: 0; padding: 4px 2px; mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); scroll-behavior: auto; }
+.album-lyrics-list { min-width: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; justify-content: flex-start; gap: 11px; list-style: none; margin: 0; padding: 4px 2px; scroll-behavior: auto; }
+.album-list-spacer { flex: 0 0 auto; min-height: 0; pointer-events: none; }
 .album-lyrics-list::-webkit-scrollbar { display: none; }
 .album-line { flex: 0 0 auto; color: rgba(241,230,247,.4); font-size: clamp(12px, 3.25vw, 16px); font-weight: 650; line-height: 1.28; overflow-wrap: anywhere; transition: color .25s ease, opacity .25s ease, transform .25s ease; }
 .album-line.is-active { color: #fff; opacity: 1; transform: translateX(3px); text-shadow: 0 0 20px rgba(230,172,255,.32); }

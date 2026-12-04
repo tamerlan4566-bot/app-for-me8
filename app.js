@@ -801,6 +801,11 @@
     albumTrackArtistEl.textContent = currentTrack()?.artist || 'Local Audio';
     albumLyricsListEl.innerHTML = '';
 
+    const topSpacer = document.createElement('li');
+    topSpacer.className = 'album-list-spacer';
+    topSpacer.setAttribute('aria-hidden', 'true');
+    albumLyricsListEl.appendChild(topSpacer);
+
     lyrics.forEach((item, lineIndex) => {
       if (!item.text && !Number.isFinite(item.time)) return;
       const li = document.createElement('li');
@@ -812,15 +817,29 @@
       albumLyricsListEl.appendChild(li);
     });
 
+    const bottomSpacer = document.createElement('li');
+    bottomSpacer.className = 'album-list-spacer';
+    bottomSpacer.setAttribute('aria-hidden', 'true');
+    albumLyricsListEl.appendChild(bottomSpacer);
+
+    const lyricRows = albumLyricsListEl.querySelectorAll('.album-line');
+    const firstLine = lyricRows[0];
+    const lastLine = lyricRows[lyricRows.length - 1];
+    const halfGap = 6;
+    if (firstLine && albumLyricsListEl.clientHeight) {
+      topSpacer.style.height = `${Math.max(0, (albumLyricsListEl.clientHeight - firstLine.offsetHeight) / 2 - halfGap)}px`;
+      bottomSpacer.style.height = `${Math.max(0, (albumLyricsListEl.clientHeight - lastLine.offsetHeight) / 2 - halfGap)}px`;
+    }
+
     const activeLine = albumLyricsListEl.querySelector('.album-line.is-active');
     if (!activeLine) {
-      // Before the first timed lyric (or during a gap), show the start of the song.
+      // Keep the first lyric visible and centered before the first timestamp.
       albumLyricsListEl.scrollTop = 0;
       return;
     }
 
-    // Follow audio time immediately. Smooth scrolling can lag behind fast lyric changes
-    // and leave the active line between two positions on mobile browsers.
+    // Follow audio time immediately; the spacers allow even the first and last lines
+    // to sit in the same center position as lines in the middle of the song.
     const listRect = albumLyricsListEl.getBoundingClientRect();
     const lineRect = activeLine.getBoundingClientRect();
     const centeredTop = albumLyricsListEl.scrollTop + lineRect.top - listRect.top

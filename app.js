@@ -813,12 +813,19 @@
     });
 
     const activeLine = albumLyricsListEl.querySelector('.album-line.is-active');
-    if (activeLine) {
-      const listTop = albumLyricsListEl.getBoundingClientRect().top;
-      const lineTop = activeLine.getBoundingClientRect().top;
-      const targetTop = albumLyricsListEl.scrollTop + lineTop - listTop - (albumLyricsListEl.clientHeight - activeLine.clientHeight) / 2;
-      albumLyricsListEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+    if (!activeLine) {
+      // Before the first timed lyric (or during a gap), show the start of the song.
+      albumLyricsListEl.scrollTop = 0;
+      return;
     }
+
+    // Follow audio time immediately. Smooth scrolling can lag behind fast lyric changes
+    // and leave the active line between two positions on mobile browsers.
+    const listRect = albumLyricsListEl.getBoundingClientRect();
+    const lineRect = activeLine.getBoundingClientRect();
+    const centeredTop = albumLyricsListEl.scrollTop + lineRect.top - listRect.top
+      - (albumLyricsListEl.clientHeight - activeLine.offsetHeight) / 2;
+    albumLyricsListEl.scrollTop = Math.max(0, Math.min(centeredTop, albumLyricsListEl.scrollHeight - albumLyricsListEl.clientHeight));
   }
 
   function showAlbumCover(track) {

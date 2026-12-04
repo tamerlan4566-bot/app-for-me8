@@ -777,7 +777,9 @@ html, body {
 .playlist-item__cover img { width:100%; height:100%; display:block; object-fit:cover; }
 .library-action { width:34px; min-width:34px; height:38px; padding:0; border:1px solid transparent; border-radius:9px; background:transparent; color:#aaa; font-size:20px; cursor:pointer; }
 .library-action:disabled { opacity:.45; cursor:default; }
-.favorite-action.is-active { color:#ff6c9a; }
+.favorite-action svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.favorite-action.is-active { color:#ffd43b; }
+.favorite-action.is-active svg path { fill:currentColor; }
 .queue-action:not(:disabled) { color:#c9b3ff; border-color:rgba(201,179,255,.16); background:rgba(201,179,255,.06); }
 
 .playlist-item.is-current {

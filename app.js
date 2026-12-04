@@ -808,8 +808,8 @@
       const favoriteBtn = document.createElement('button');
       favoriteBtn.type = 'button';
       favoriteBtn.className = `library-action favorite-action${favorites.has(track.id) ? ' is-active' : ''}`;
-      favoriteBtn.textContent = favorites.has(track.id) ? '♥' : '♡';
-      favoriteBtn.title = favorites.has(track.id) ? 'Убрать из избранного' : 'В избранное';
+      favoriteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v16L12 16.7 5.5 21V5A1.5 1.5 0 0 1 7 3.5Z"/></svg>';
+      favoriteBtn.title = favorites.has(track.id) ? 'Убрать из сохранённых' : 'Сохранить песню';
       favoriteBtn.setAttribute('aria-label', favoriteBtn.title);
       favoriteBtn.setAttribute('aria-pressed', String(favorites.has(track.id)));
       favoriteBtn.addEventListener('click', () => {

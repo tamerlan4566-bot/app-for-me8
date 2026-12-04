@@ -97,7 +97,10 @@
               <div class="album-time-row"><span id="albumCurrentTime">0:00</span><span id="albumDuration">0:00</span></div>
             </div>
           </div>
-          <ol id="albumLyricsList" class="album-lyrics-list" aria-live="polite"></ol>
+          <div class="album-lyrics-column">
+            <button type="button" id="albumSyncButton" class="album-sync-button">↻ К СТРОКЕ СЕЙЧАС</button>
+            <ol id="albumLyricsList" class="album-lyrics-list" aria-live="polite" tabindex="0" aria-label="Текст песни, прокручивайте вверх или вниз"></ol>
+          </div>
         </div>
       </section>
 

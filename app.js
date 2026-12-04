@@ -16,6 +16,7 @@
   const albumTrackTitleEl = document.getElementById('albumTrackTitle');
   const albumTrackArtistEl = document.getElementById('albumTrackArtist');
   const albumLyricsListEl = document.getElementById('albumLyricsList');
+  const albumSyncButton = document.getElementById('albumSyncButton');
   const albumCoverImgEl = document.getElementById('albumCoverImg');
   const albumCoverPlaceholderEl = document.getElementById('albumCoverPlaceholder');
   const albumCoverButton = document.getElementById('albumCoverButton');
@@ -86,6 +87,7 @@
   let currentCoverObjectUrl = null;
   let activeLyricIndex = -1;
   let listenSession = { id: null, seconds: 0, since: null, counted: false };
+  let albumFollowPlayback = true;
   let isScrubbing = false;
 
   let audioCtx = null;
@@ -797,6 +799,7 @@
   }
 
   function renderAlbumLyrics(idx, lyrics) {
+    const savedScrollTop = albumLyricsListEl.scrollTop;
     albumTrackTitleEl.textContent = currentTrack()?.title || 'Без названия';
     albumTrackArtistEl.textContent = currentTrack()?.artist || 'Local Audio';
     albumLyricsListEl.innerHTML = '';
@@ -834,12 +837,16 @@
     const activeLine = albumLyricsListEl.querySelector('.album-line.is-active');
     if (!activeLine) {
       // Keep the first lyric visible and centered before the first timestamp.
-      albumLyricsListEl.scrollTop = 0;
+      albumLyricsListEl.scrollTop = albumFollowPlayback ? 0 : savedScrollTop;
       return;
     }
 
     // Follow audio time immediately; the spacers allow even the first and last lines
     // to sit in the same center position as lines in the middle of the song.
+    if (!albumFollowPlayback) {
+      albumLyricsListEl.scrollTop = savedScrollTop;
+      return;
+    }
     const listRect = albumLyricsListEl.getBoundingClientRect();
     const lineRect = activeLine.getBoundingClientRect();
     const centeredTop = albumLyricsListEl.scrollTop + lineRect.top - listRect.top
@@ -879,6 +886,7 @@
     if (idx < 0 || idx >= tracks.length) return;
     currentTrackIndex = idx;
     const track = tracks[idx];
+    albumFollowPlayback = true;
     listenSession = { id: track.id, seconds: 0, since: null, counted: false };
 
     if (currentObjectUrl) {
@@ -1143,6 +1151,13 @@
   }
 
   function bindEvents() {
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((eventName) => {
+      albumLyricsListEl.addEventListener(eventName, () => { albumFollowPlayback = false; }, { passive: true });
+    });
+    albumSyncButton.addEventListener('click', () => {
+      albumFollowPlayback = true;
+      renderAlbumLyrics(activeLyricIndex, currentTrack()?.lyrics || []);
+    });
     tplButtons.forEach((btn) => {
       btn.addEventListener('click', () => setTemplate(Number(btn.dataset.tpl)));
     });

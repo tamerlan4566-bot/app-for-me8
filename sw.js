@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mono-lrc-pwa-v12';
+const CACHE_NAME = 'mono-lrc-pwa-v13';
 const ASSETS = [
   './',
   './index.html',

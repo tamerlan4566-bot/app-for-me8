@@ -85,7 +85,7 @@
   let currentObjectUrl = null;
   let currentCoverObjectUrl = null;
   let activeLyricIndex = -1;
-  let countedTrackId = null;
+  let listenSession = { id: null, seconds: 0, since: null, counted: false };
   let isScrubbing = false;
 
   let audioCtx = null;
@@ -853,6 +853,7 @@
     if (idx < 0 || idx >= tracks.length) return;
     currentTrackIndex = idx;
     const track = tracks[idx];
+    listenSession = { id: track.id, seconds: 0, since: null, counted: false };
 
     if (currentObjectUrl) {
       URL.revokeObjectURL(currentObjectUrl);
@@ -1154,8 +1155,16 @@
       }
     });
     audio.addEventListener('play', updatePlayIcons);
-    audio.addEventListener('play', () => { countedTrackId = null; });
+    audio.addEventListener('play', () => {
+      if (listenSession.id === (currentTrack() && currentTrack().id) && !listenSession.counted && listenSession.since === null) listenSession.since = Date.now();
+    });
     audio.addEventListener('pause', updatePlayIcons);
+    audio.addEventListener('pause', () => {
+      if (listenSession.since !== null) {
+        listenSession.seconds += (Date.now() - listenSession.since) / 1000;
+        listenSession.since = null;
+      }
+    });
     audio.addEventListener('seeked', () => {
       activeLyricIndex = -2;
     });
@@ -1170,8 +1179,9 @@
     audio.addEventListener('timeupdate', () => {
       const track = currentTrack();
       if (!track) return;
-      if (audio.currentTime >= 30 && countedTrackId !== track.id) {
-        countedTrackId = track.id;
+      const elapsedListening = listenSession.seconds + (listenSession.since === null ? 0 : (Date.now() - listenSession.since) / 1000);
+      if (listenSession.id === track.id && !listenSession.counted && elapsedListening >= 30) {
+        listenSession.counted = true;
         track.playCount = (Number(track.playCount) || 0) + 1;
         putTrack(track).then(renderStats).catch(() => {});
       }

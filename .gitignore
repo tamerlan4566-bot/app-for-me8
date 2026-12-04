@@ -1,4 +1,4 @@
-# Keep personal audio files on the device, not in the repository.
+# Audio is ignored by default. Intentionally tracked library audio belongs in /music.
 *.mp3
 *.wav
 *.m4a
@@ -7,6 +7,8 @@
 *.aac
 *.wma
 *.opus
+!music/
+!music/**
 
 node_modules/
 .DS_Store

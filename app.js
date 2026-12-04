@@ -81,6 +81,8 @@
   const stampLineBtn = document.getElementById('stampLineBtn');
   const saveStudioBtn = document.getElementById('saveStudioBtn');
   const openStatsBtn = document.getElementById('openStatsBtn');
+  const templateModeBtn = document.getElementById('templateModeBtn');
+  const templateModeLabel = document.getElementById('templateModeLabel');
   const statsModal = document.getElementById('statsModal');
   const statsSummaryEl = document.getElementById('statsSummary');
   const statsListEl = document.getElementById('statsList');
@@ -646,7 +648,7 @@
 
   function setTemplate(tpl) {
     const num = Number(tpl);
-    const valid = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(num) ? num : 1;
+    const valid = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(num) ? num : 1;
     appEl.dataset.template = String(valid);
     tplButtons.forEach((btn) => {
       const isActive = Number(btn.dataset.tpl) === valid;
@@ -1324,6 +1326,13 @@
   }
 
   function bindEvents() {
+    templateModeBtn.addEventListener('click', () => {
+      const pickerOpen = appEl.dataset.templatePicker !== 'true';
+      appEl.dataset.templatePicker = String(pickerOpen);
+      templateModeLabel.textContent = pickerOpen ? 'ГОТОВО' : '▦';
+      templateModeBtn.setAttribute('aria-label', pickerOpen ? 'Закрыть выбор тем' : 'Открыть выбор тем');
+      templateModeBtn.title = pickerOpen ? 'Готово' : 'Выбор тем';
+    });
     playlistSearchInput.addEventListener('input', renderPlaylist);
     libraryTabs.forEach((tab) => tab.addEventListener('click', () => {
       libraryMode = tab.dataset.libraryMode;

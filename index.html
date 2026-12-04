@@ -142,6 +142,9 @@
             <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
           </svg>
         </button>
+        <button type="button" id="repeatBtn" class="ctrl-btn repeat-btn" aria-label="Повтор выключен" title="Повтор одной песни" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/><path d="M12 9v6m-2-4h3a1.5 1.5 0 0 1 0 3h-3" stroke-width="1.5"/></svg>
+        </button>
         <button type="button" id="playPauseBtn" class="ctrl-btn ctrl-btn--primary" aria-label="Воспроизведение / Пауза" title="Play/Pause">
           <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
             <path d="M8 5v14l11-7z"/>
@@ -176,6 +179,11 @@
         </label>
         <label class="library-search-label" for="playlistSearchInput">ПОИСК ПО БИБЛИОТЕКЕ</label>
         <input type="search" id="playlistSearchInput" class="library-search" placeholder="Песня или артист" autocomplete="off">
+        <div class="library-tabs" role="tablist" aria-label="Раздел библиотеки">
+          <button type="button" class="library-tab is-active" data-library-mode="all" aria-pressed="true">Все песни</button>
+          <button type="button" class="library-tab" data-library-mode="favorites" aria-pressed="false">Избранное <span id="favoritesCount">0</span></button>
+          <button type="button" class="library-tab" data-library-mode="queue" aria-pressed="false">Очередь <span id="queueCount">0/10</span></button>
+        </div>
         <p id="playlistCount" class="library-count" aria-live="polite"></p>
         <ul id="playlistList" class="playlist-list"></ul>
       </div>

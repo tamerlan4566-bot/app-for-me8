@@ -40,6 +40,7 @@
   const pauseIcon = document.getElementById('pauseIcon');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
+  const repeatBtn = document.getElementById('repeatBtn');
 
   const openPlaylistBtn = document.getElementById('openPlaylistBtn');
   const openEditorBtn = document.getElementById('openEditorBtn');
@@ -49,6 +50,9 @@
   const playlistListEl = document.getElementById('playlistList');
   const playlistSearchInput = document.getElementById('playlistSearchInput');
   const playlistCountEl = document.getElementById('playlistCount');
+  const favoritesCountEl = document.getElementById('favoritesCount');
+  const queueCountEl = document.getElementById('queueCount');
+  const libraryTabs = document.querySelectorAll('[data-library-mode]');
   let playlistCoverUrls = [];
 
   const tabStep1 = document.getElementById('tabStep1');
@@ -91,6 +95,9 @@
   let activeLyricIndex = -1;
   let listenSession = { id: null, seconds: 0, since: null, counted: false };
   let albumFollowPlayback = true;
+  let libraryMode = 'all';
+  let favorites = new Set();
+  let queueIds = [];
   let isScrubbing = false;
 
   let audioCtx = null;
@@ -102,6 +109,17 @@
   let studioCursor = 0;
 
   let SONG_CATALOG = [];
+
+  try { favorites = new Set(JSON.parse(localStorage.getItem('mono-favorites-v1') || '[]')); } catch {}
+  try { queueIds = JSON.parse(localStorage.getItem('mono-queue-v1') || '[]').slice(0, 10); } catch {}
+  try { audio.loop = localStorage.getItem('mono-repeat-one-v1') === 'true'; } catch {}
+
+  function saveLibraryState() {
+    try {
+      localStorage.setItem('mono-favorites-v1', JSON.stringify([...favorites]));
+      localStorage.setItem('mono-queue-v1', JSON.stringify(queueIds.slice(0, 10)));
+    } catch {}
+  }
 
   async function loadSongCatalog() {
     try {
@@ -646,6 +664,12 @@
     const paused = audio.paused;
     playIcon.hidden = !paused;
     pauseIcon.hidden = paused;
+    playPauseBtn.setAttribute('aria-label', paused ? 'Воспроизвести' : 'Пауза');
+    playPauseBtn.title = paused ? 'Воспроизвести' : 'Пауза';
+    playPauseBtn.classList.toggle('is-playing', !paused);
+    repeatBtn.classList.toggle('is-active', audio.loop);
+    repeatBtn.setAttribute('aria-pressed', String(audio.loop));
+    repeatBtn.setAttribute('aria-label', audio.loop ? 'Выключить повтор песни' : 'Повторить песню');
   }
 
   function updateMediaSession(track) {
@@ -670,12 +694,28 @@
     playlistCoverUrls = [];
     playlistListEl.innerHTML = '';
     const query = playlistSearchInput.value.trim().toLocaleLowerCase();
+    favorites = new Set([...favorites].filter((id) => tracks.some((track) => track.id === id)));
+    queueIds = queueIds.filter((id) => tracks.some((track) => track.id === id)).slice(0, 10);
+    saveLibraryState();
+    favoritesCountEl.textContent = String(favorites.size);
+    queueCountEl.textContent = `${queueIds.length}/10`;
+    libraryTabs.forEach((tab) => {
+      const active = tab.dataset.libraryMode === libraryMode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    if (libraryMode === 'queue') {
+      playlistCountEl.textContent = 'Порядок воспроизведения · максимум 10 песен';
+      renderQueue();
+      return;
+    }
     const visibleTracks = tracks.map((track, index) => ({ track, index })).filter(({ track }) =>
+      (libraryMode !== 'favorites' || favorites.has(track.id)) &&
       `${track.title || ''} ${track.artist || ''}`.toLocaleLowerCase().includes(query)
     );
-    playlistCountEl.textContent = query
-      ? `Найдено ${visibleTracks.length} из ${tracks.length}`
-      : `Треков в библиотеке: ${tracks.length}`;
+    playlistCountEl.textContent = libraryMode === 'favorites'
+      ? `Избранное: ${visibleTracks.length}`
+      : (query ? `Найдено ${visibleTracks.length} из ${tracks.length}` : `Треков в библиотеке: ${tracks.length}`);
     if (!tracks.length) {
       const empty = document.createElement('li');
       empty.className = 'playlist-item';
@@ -737,6 +777,9 @@
       delBtn.textContent = '×';
       delBtn.addEventListener('click', async () => {
         await deleteTrackById(track.id);
+        favorites.delete(track.id);
+        queueIds = queueIds.filter((id) => id !== track.id);
+        saveLibraryState();
         const wasCurrent = idx === currentTrackIndex;
         tracks.splice(idx, 1);
         if (!tracks.length) {
@@ -761,9 +804,85 @@
         renderPlaylist();
       });
 
+      const favoriteBtn = document.createElement('button');
+      favoriteBtn.type = 'button';
+      favoriteBtn.className = `library-action favorite-action${favorites.has(track.id) ? ' is-active' : ''}`;
+      favoriteBtn.textContent = favorites.has(track.id) ? '♥' : '♡';
+      favoriteBtn.title = favorites.has(track.id) ? 'Убрать из избранного' : 'В избранное';
+      favoriteBtn.setAttribute('aria-label', favoriteBtn.title);
+      favoriteBtn.setAttribute('aria-pressed', String(favorites.has(track.id)));
+      favoriteBtn.addEventListener('click', () => {
+        if (favorites.has(track.id)) favorites.delete(track.id); else favorites.add(track.id);
+        saveLibraryState();
+        renderPlaylist();
+      });
+
+      const queueBtn = document.createElement('button');
+      queueBtn.type = 'button';
+      queueBtn.className = 'library-action queue-action';
+      queueBtn.textContent = queueIds.includes(track.id) ? '✓' : '+';
+      queueBtn.title = queueIds.includes(track.id) ? 'Уже в очереди' : 'Добавить в очередь';
+      queueBtn.setAttribute('aria-label', queueBtn.title);
+      queueBtn.disabled = queueIds.includes(track.id);
+      queueBtn.addEventListener('click', () => addToQueue(track.id));
+
       li.append(cover, selectBtn);
-      li.appendChild(delBtn);
+      li.append(favoriteBtn, queueBtn, delBtn);
       playlistListEl.appendChild(li);
+    });
+  }
+
+  function addToQueue(trackId) {
+    if (queueIds.includes(trackId)) return;
+    if (queueIds.length >= 10) {
+      playlistCountEl.textContent = 'Очередь уже заполнена (10 из 10)';
+      return;
+    }
+    queueIds.push(trackId);
+    saveLibraryState();
+    renderPlaylist();
+  }
+
+  function renderQueue() {
+    playlistListEl.innerHTML = '';
+    if (!queueIds.length) {
+      const empty = document.createElement('li');
+      empty.className = 'library-no-results';
+      empty.textContent = 'Очередь пуста — добавь песни кнопкой +';
+      playlistListEl.appendChild(empty);
+      return;
+    }
+    queueIds.forEach((id, position) => {
+      const trackIndex = tracks.findIndex((track) => track.id === id);
+      const track = tracks[trackIndex];
+      if (!track) return;
+      const row = document.createElement('li');
+      row.className = `queue-row${trackIndex === currentTrackIndex ? ' is-current' : ''}`;
+      const number = document.createElement('span');
+      number.className = 'queue-row__number';
+      number.textContent = String(position + 1).padStart(2, '0');
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'queue-row__play';
+      play.innerHTML = '<span class="queue-row__title"></span><span class="queue-row__artist"></span>';
+      play.querySelector('.queue-row__title').textContent = track.title;
+      play.querySelector('.queue-row__artist').textContent = track.artist || 'Local Audio';
+      play.addEventListener('click', () => { loadTrack(trackIndex, true); playlistModal.hidden = true; });
+      const move = (delta, label, icon) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'queue-row__move'; button.textContent = icon; button.title = label; button.setAttribute('aria-label', label);
+        button.disabled = position + delta < 0 || position + delta >= queueIds.length;
+        button.addEventListener('click', () => {
+          const target = position + delta; [queueIds[position], queueIds[target]] = [queueIds[target], queueIds[position]];
+          saveLibraryState(); renderPlaylist();
+        });
+        return button;
+      };
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'queue-row__remove'; remove.textContent = '×'; remove.title = 'Убрать из очереди'; remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => { queueIds.splice(position, 1); saveLibraryState(); renderPlaylist(); });
+      row.append(number, play, move(-1, 'Выше', '↑'), move(1, 'Ниже', '↓'), remove);
+      playlistListEl.appendChild(row);
     });
   }
 
@@ -991,6 +1110,17 @@
 
   function switchTrack(delta) {
     if (!tracks.length) return;
+    const current = currentTrack();
+    const queuedPosition = current ? queueIds.indexOf(current.id) : -1;
+    if (queueIds.length && queuedPosition >= 0) {
+      const nextPosition = (queuedPosition + delta + queueIds.length) % queueIds.length;
+      const queuedIndex = tracks.findIndex((track) => track.id === queueIds[nextPosition]);
+      if (queuedIndex >= 0) { loadTrack(queuedIndex, !audio.paused); return; }
+    }
+    if (queueIds.length && queuedPosition < 0 && delta > 0) {
+      const firstQueuedIndex = tracks.findIndex((track) => track.id === queueIds[0]);
+      if (firstQueuedIndex >= 0) { loadTrack(firstQueuedIndex, !audio.paused); return; }
+    }
     const nextIdx = (currentTrackIndex + delta + tracks.length) % tracks.length;
     loadTrack(nextIdx, !audio.paused);
   }
@@ -1194,6 +1324,10 @@
 
   function bindEvents() {
     playlistSearchInput.addEventListener('input', renderPlaylist);
+    libraryTabs.forEach((tab) => tab.addEventListener('click', () => {
+      libraryMode = tab.dataset.libraryMode;
+      renderPlaylist();
+    }));
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((eventName) => {
       albumLyricsListEl.addEventListener(eventName, () => { albumFollowPlayback = false; }, { passive: true });
     });
@@ -1230,8 +1364,22 @@
     playPauseBtn.addEventListener('click', () => togglePlay());
     prevBtn.addEventListener('click', () => switchTrack(-1));
     nextBtn.addEventListener('click', () => switchTrack(1));
+    repeatBtn.addEventListener('click', () => {
+      audio.loop = !audio.loop;
+      try { localStorage.setItem('mono-repeat-one-v1', String(audio.loop)); } catch {}
+      updatePlayIcons();
+    });
 
     audio.addEventListener('ended', () => {
+      const queuePosition = queueIds.indexOf(currentTrack()?.id);
+      if (queuePosition >= 0) {
+        if (queuePosition + 1 < queueIds.length) {
+          const queuedIndex = tracks.findIndex((track) => track.id === queueIds[queuePosition + 1]);
+          if (queuedIndex >= 0) { loadTrack(queuedIndex, true); return; }
+        }
+        updatePlayIcons();
+        return;
+      }
       if (tracks.length > 1) {
         switchTrack(1);
       } else {

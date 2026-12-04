@@ -49,6 +49,7 @@
   const editorModal = document.getElementById('editorModal');
   const audioFileInput = document.getElementById('audioFileInput');
   const playlistListEl = document.getElementById('playlistList');
+  const playlistBodyEl = playlistListEl.closest('.sheet__body');
   const playlistSearchInput = document.getElementById('playlistSearchInput');
   const playlistCountEl = document.getElementById('playlistCount');
   const favoritesCountEl = document.getElementById('favoritesCount');
@@ -440,7 +441,6 @@
           lyricsInput.dataset.matchArtist = lookup.artist || '';
           showTimingDiagnostics(repositoryDiagnostics.issues, repositoryDiagnostics.issues.length ? 'warning' : 'ok');
           status(`Таймлайн загружен из репозитория (${catalogEntry.lrcFile}). Проверьте его и нажмите «Проверить и применить LRC».`);
-          lyricsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
       } catch (error) {
@@ -565,7 +565,6 @@
         ? ` · ${Number(match.duration).toFixed(1)} с, отличие ${Math.abs(Number(match.duration) - duration).toFixed(1)} с`
         : '';
       status(`Найдено: ${match.artistName} — ${match.trackName}${durationNote}. Проверьте строки ниже и нажмите «Проверить и применить LRC», чтобы сохранить таймлайн офлайн.`);
-      lyricsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
       status('Не удалось выполнить поиск. Проверьте подключение и повторите попытку.', true);
     } finally {
@@ -693,6 +692,7 @@
   }
 
   function renderPlaylist() {
+    const savedScrollTop = playlistBodyEl.scrollTop;
     playlistCoverUrls.forEach((url) => URL.revokeObjectURL(url));
     playlistCoverUrls = [];
     playlistListEl.innerHTML = '';
@@ -710,6 +710,7 @@
     if (libraryMode === 'queue') {
       playlistCountEl.textContent = 'Порядок воспроизведения · максимум 10 песен';
       renderQueue();
+      playlistBodyEl.scrollTop = savedScrollTop;
       return;
     }
     const visibleTracks = tracks.map((track, index) => ({ track, index })).filter(({ track }) =>
@@ -724,6 +725,7 @@
       empty.className = 'playlist-item';
       empty.textContent = 'Плейлист пуст';
       playlistListEl.appendChild(empty);
+      playlistBodyEl.scrollTop = savedScrollTop;
       return;
     }
     if (!visibleTracks.length) {
@@ -731,6 +733,7 @@
       empty.className = 'library-no-results';
       empty.textContent = 'Ничего не найдено';
       playlistListEl.appendChild(empty);
+      playlistBodyEl.scrollTop = savedScrollTop;
       return;
     }
 
@@ -833,6 +836,7 @@
       li.append(favoriteBtn, queueBtn, delBtn);
       playlistListEl.appendChild(li);
     });
+    playlistBodyEl.scrollTop = savedScrollTop;
   }
 
   function addToQueue(trackId) {
@@ -1562,7 +1566,9 @@
       showTimingDiagnostics(diagnostics.issues, diagnostics.issues.length ? 'warning' : 'ok');
       activeLyricIndex = -2;
       renderLyrics(findLyricIndex(parsed, (audio.currentTime || 0) + (Number(track.offset) || 0)), parsed);
-      editorModal.hidden = diagnostics.issues.length === 0;
+      // Keep the editor open after a successful apply so the user stays in
+      // context and can immediately review or adjust the lyrics.
+      editorModal.hidden = false;
     });
 
     autoTimingBtn.addEventListener('click', async () => {

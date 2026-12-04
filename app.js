@@ -47,6 +47,9 @@
   const editorModal = document.getElementById('editorModal');
   const audioFileInput = document.getElementById('audioFileInput');
   const playlistListEl = document.getElementById('playlistList');
+  const playlistSearchInput = document.getElementById('playlistSearchInput');
+  const playlistCountEl = document.getElementById('playlistCount');
+  let playlistCoverUrls = [];
 
   const tabStep1 = document.getElementById('tabStep1');
   const tabStep2 = document.getElementById('tabStep2');
@@ -663,7 +666,16 @@
   }
 
   function renderPlaylist() {
+    playlistCoverUrls.forEach((url) => URL.revokeObjectURL(url));
+    playlistCoverUrls = [];
     playlistListEl.innerHTML = '';
+    const query = playlistSearchInput.value.trim().toLocaleLowerCase();
+    const visibleTracks = tracks.map((track, index) => ({ track, index })).filter(({ track }) =>
+      `${track.title || ''} ${track.artist || ''}`.toLocaleLowerCase().includes(query)
+    );
+    playlistCountEl.textContent = query
+      ? `Найдено ${visibleTracks.length} из ${tracks.length}`
+      : `Треков в библиотеке: ${tracks.length}`;
     if (!tracks.length) {
       const empty = document.createElement('li');
       empty.className = 'playlist-item';
@@ -671,18 +683,48 @@
       playlistListEl.appendChild(empty);
       return;
     }
+    if (!visibleTracks.length) {
+      const empty = document.createElement('li');
+      empty.className = 'library-no-results';
+      empty.textContent = 'Ничего не найдено';
+      playlistListEl.appendChild(empty);
+      return;
+    }
 
-    tracks.forEach((track, idx) => {
+    visibleTracks.forEach(({ track, index: idx }) => {
       const li = document.createElement('li');
       li.className = 'playlist-item' + (idx === currentTrackIndex ? ' is-current' : '');
+
+      const cover = document.createElement('span');
+      cover.className = 'playlist-item__cover';
+      if (track.coverBlob instanceof Blob) {
+        const image = document.createElement('img');
+        const url = URL.createObjectURL(track.coverBlob);
+        playlistCoverUrls.push(url);
+        image.src = url;
+        image.alt = '';
+        cover.appendChild(image);
+      } else {
+        cover.textContent = '♫';
+      }
 
       const selectBtn = document.createElement('button');
       selectBtn.type = 'button';
       selectBtn.className = 'playlist-item__select';
-      selectBtn.innerHTML = `<div class="playlist-item__title"></div><div class="playlist-item__sub"></div>`;
-      selectBtn.querySelector('.playlist-item__title').textContent = track.title;
-      selectBtn.querySelector('.playlist-item__sub').textContent =
-        `${track.artist || 'Local Audio'} · ${formatTimeShort(track.duration)}`;
+      const details = document.createElement('span');
+      details.className = 'playlist-item__details';
+      const title = document.createElement('span');
+      title.className = 'playlist-item__title';
+      title.textContent = track.title;
+      const artist = document.createElement('span');
+      artist.className = 'playlist-item__sub';
+      artist.textContent = `${track.artist || 'Local Audio'} · ${formatTimeShort(track.duration)}`;
+      const hasTimedLyrics = (track.lyrics || []).some((line) => Number.isFinite(line.time) && line.text);
+      const badge = document.createElement('span');
+      badge.className = `playlist-item__lyrics ${hasTimedLyrics ? 'has-lyrics' : ''}`;
+      badge.textContent = hasTimedLyrics ? 'ТЕКСТ ЕСТЬ' : 'НЕТ ТЕКСТА';
+      details.append(title, artist, badge);
+      selectBtn.appendChild(details);
       selectBtn.addEventListener('click', () => {
         loadTrack(idx, true);
         playlistModal.hidden = true;
@@ -719,7 +761,7 @@
         renderPlaylist();
       });
 
-      li.appendChild(selectBtn);
+      li.append(cover, selectBtn);
       li.appendChild(delBtn);
       playlistListEl.appendChild(li);
     });
@@ -1151,6 +1193,7 @@
   }
 
   function bindEvents() {
+    playlistSearchInput.addEventListener('input', renderPlaylist);
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((eventName) => {
       albumLyricsListEl.addEventListener(eventName, () => { albumFollowPlayback = false; }, { passive: true });
     });

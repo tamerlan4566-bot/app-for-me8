@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "description": "Metadata index for the user's requested tracks. Availability flags describe a previous LRCLIB lookup and may change.",
+  "tracks": [
+    { "artist": "Glass Animals", "title": "Heat Waves", "syncedLyricsFound": true, "lrcFile": "./lyrics/glass-animals-heat-waves.lrc" },
+    { "artist": "Toxi$", "title": "Nobody", "syncedLyricsFound": true, "lrcFile": "./lyrics/toxi-nobody.lrc" },
+    { "artist": "Toxi$", "title": "Hotshot", "syncedLyricsFound": false, "lrcFile": "./lyrics/toxi-hotshot.lrc" },
+    { "artist": "Toxi$", "title": "I'm Okay", "syncedLyricsFound": false, "lrcFile": "./lyrics/toxi-im-okay.lrc" },
+    { "artist": "The Weeknd", "title": "Blinding Lights", "syncedLyricsFound": true, "lrcFile": "./lyrics/the-weeknd-blinding-lights.lrc" },
+    { "artist": "The Weeknd", "title": "The Hills", "syncedLyricsFound": true, "lrcFile": "./lyrics/the-weeknd-the-hills.lrc" },
+    { "artist": "The Weeknd", "title": "Starboy", "syncedLyricsFound": true, "lrcFile": "./lyrics/the-weeknd-starboy.lrc" },
+    { "artist": "The Weeknd", "title": "After Hours", "syncedLyricsFound": true, "lrcFile": "./lyrics/the-weeknd-after-hours.lrc" },
+    { "artist": "The Weeknd", "title": "I Was Never There", "syncedLyricsFound": true, "lrcFile": "./lyrics/the-weeknd-i-was-never-there.lrc" },
+    { "artist": "Maroon 5", "title": "Moves Like Jagger", "syncedLyricsFound": true, "lrcFile": "./lyrics/maroon-5-moves-like-jagger.lrc" },
+    { "artist": "Stromae", "title": "Tous les mêmes", "syncedLyricsFound": true, "lrcFile": "./lyrics/stromae-tous-les-memes.lrc" },
+    { "artist": "Fall Out Boy", "title": "Centuries", "syncedLyricsFound": true, "lrcFile": "./lyrics/fall-out-boy-centuries.lrc" },
+    { "artist": "Ray Charles", "title": "Hit the Road Jack", "syncedLyricsFound": true, "lrcFile": "./lyrics/ray-charles-hit-the-road-jack.lrc" },
+    { "artist": "Måneskin", "title": "Zitti e buoni", "syncedLyricsFound": true, "lrcFile": "./lyrics/maneskin-zitti-e-buoni.lrc" },
+    { "artist": "C-Bool", "title": "Never Go Away", "syncedLyricsFound": true, "lrcFile": "./lyrics/c-bool-never-go-away.lrc" },
+    { "artist": "David Guetta, Bebe Rexha & J Balvin", "title": "Say My Name", "syncedLyricsFound": true, "lrcFile": "./lyrics/say-my-name-david-guetta-bebe-rexha-j-balvin.lrc" },
+    { "artist": "King Harvest", "title": "Dancin' (KRONO Remix)", "syncedLyricsFound": false, "lrcFile": "./lyrics/king-harvest-dancin-krono-remix.lrc" },
+    { "artist": "Michael Jackson", "title": "Beat It", "syncedLyricsFound": true, "lrcFile": "./lyrics/michael-jackson-beat-it.lrc" }
+  ]
+}

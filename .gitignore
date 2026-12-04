@@ -1,0 +1,13 @@
+# Keep personal audio files on the device, not in the repository.
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac
+*.aac
+*.wma
+*.opus
+
+node_modules/
+.DS_Store
+Thumbs.db

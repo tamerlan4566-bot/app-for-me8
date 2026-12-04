@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MONO // LRC</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app" data-template="1">
+    <div class="bg-radial" aria-hidden="true"></div>
+    <div class="noise-layer" aria-hidden="true"></div>
+    <div class="vignette-layer" aria-hidden="true"></div>
+    <div class="vhs-scanlines" aria-hidden="true"></div>
+    <div class="vhs-frame" aria-hidden="true">
+      <span class="vhs-corner vhs-corner--tl"></span>
+      <span class="vhs-corner vhs-corner--tr"></span>
+      <span class="vhs-corner vhs-corner--bl"></span>
+      <span class="vhs-corner vhs-corner--br"></span>
+    </div>
+
+    <header class="top-bar">
+      <div class="track-meta">
+        <div id="trackTitle" class="track-title">НЕТ ТРЕКА</div>
+        <div id="trackArtist" class="track-artist">Загрузите аудио в плейлисте</div>
+      </div>
+      <div class="template-switcher" role="group" aria-label="Шаблон субтитров">
+        <button type="button" class="tpl-btn is-active" data-tpl="1" title="Cinema" aria-label="Шаблон Cinema" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM4 8l3-4 4 4 3-4 4 4 2-3"/><path d="M8 12v4m4-4v4m4-4v4"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="2" title="Karaoke" aria-label="Шаблон Karaoke" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0m-6 6v4m-4 0h8"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="3" title="Impact" aria-label="Шаблон Impact" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-13h-6z"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="4" title="VHS" aria-label="Шаблон VHS" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M5 8h14M5 16h14"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="5" title="Poster" aria-label="Шаблон Poster" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="6" title="Aurora" aria-label="Шаблон Aurora" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="7" title="Album" aria-label="Шаблон Album" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M13 4v16M6 8h4m-4 4h4m-4 4h4"/><circle cx="17" cy="12" r="2.5"/></svg>
+        </button>
+        <button type="button" class="tpl-btn" data-tpl="8" title="Neon" aria-label="Шаблон Neon" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l16 14V5"/></svg></button>
+        <button type="button" class="tpl-btn" data-tpl="9" title="Typewriter" aria-label="Шаблон Typewriter" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 13h10m-7 3h4"/></svg></button>
+        <button type="button" class="tpl-btn" data-tpl="10" title="Split" aria-label="Шаблон Split" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 7h5l2 5-2 5H4m16-10h-5l-2 5 2 5h5"/></svg></button>
+        <button type="button" class="tpl-btn" data-tpl="11" title="Minimal" aria-label="Шаблон Minimal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M7 12h10M10 7h4"/></svg></button>
+      </div>
+      <button type="button" id="openStatsBtn" class="stats-open-btn" aria-label="Статистика прослушиваний" title="Статистика">♫</button>
+    </header>
+
+    <main id="stage" class="stage">
+      <div id="vhsHud" class="vhs-hud" aria-hidden="true">
+        <span class="vhs-rec"><i class="vhs-dot"></i>REC</span>
+        <span id="vhsTimecode" class="vhs-timecode">00:00.00</span>
+      </div>
+
+      <div id="posterMeta" class="poster-meta" aria-hidden="true">
+        <span id="posterCounter" class="poster-counter">00 / 00</span>
+        <span class="poster-divider"></span>
+      </div>
+
+      <div id="lyricsViewport" class="lyrics-viewport">
+        <p class="lyric-line lyric-line--prev" id="linePrev"></p>
+        <p class="lyric-line lyric-line--active" id="lineActive"></p>
+        <p class="lyric-line lyric-line--next" id="lineNext"></p>
+      </div>
+
+      <section id="albumView" class="album-view" hidden aria-label="Обложка и текст песни">
+        <div class="album-card">
+          <div class="album-player-column">
+            <div class="album-cover-frame">
+              <img id="albumCoverImg" class="album-cover-img" alt="Обложка трека" hidden>
+              <div id="albumCoverPlaceholder" class="album-cover-placeholder" aria-hidden="true">
+                <span class="album-cover-orbit"></span><span class="album-cover-record"></span>
+                <span class="album-cover-wordmark">MONO<br><b>PLAY</b></span>
+              </div>
+            </div>
+            <button type="button" id="albumCoverButton" class="album-cover-button">Добавить обложку</button>
+            <input id="albumCoverInput" type="file" accept="image/*" hidden>
+            <div class="album-track-info">
+              <div id="albumTrackTitle" class="album-track-title">НЕТ ТРЕКА</div>
+              <div id="albumTrackArtist" class="album-track-artist">Local Audio</div>
+            </div>
+            <div class="album-progress" aria-label="Прогресс песни">
+              <div class="album-progress-track"><span id="albumProgressFill" class="album-progress-fill"></span></div>
+              <div class="album-time-row"><span id="albumCurrentTime">0:00</span><span id="albumDuration">0:00</span></div>
+            </div>
+          </div>
+          <ol id="albumLyricsList" class="album-lyrics-list" aria-live="polite"></ol>
+        </div>
+      </section>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <button type="button" id="emptyAddLyricsBtn" class="empty-add-btn">+ ДОБАВИТЬ ТЕКСТ</button>
+        <p id="emptyHint" class="empty-hint">Вставьте .lrc или отбейте ритм вручную</p>
+      </div>
+    </main>
+
+    <div id="visualizer" class="visualizer" aria-hidden="true">
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+      <span class="vis-bar"></span>
+    </div>
+
+    <footer class="controls-bar">
+      <div class="scrubber-row">
+        <span id="timeCurrent" class="time-label">0:00</span>
+        <input type="range" id="scrubber" class="scrubber" min="0" max="100" step="0.01" value="0" aria-label="Позиция трека">
+        <span id="timeDuration" class="time-label">0:00</span>
+      </div>
+      <div class="buttons-row">
+        <button type="button" id="openPlaylistBtn" class="ctrl-btn" aria-label="Плейлист" title="Плейлист">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </button>
+        <button type="button" id="prevBtn" class="ctrl-btn" aria-label="Предыдущий трек" title="Предыдущий">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+        <button type="button" id="playPauseBtn" class="ctrl-btn ctrl-btn--primary" aria-label="Воспроизведение / Пауза" title="Play/Pause">
+          <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" hidden>
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </button>
+        <button type="button" id="nextBtn" class="ctrl-btn" aria-label="Следующий трек" title="Следующий">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M16 6h2v12h-2zm-10 0l8.5 6L6 18z"/>
+          </svg>
+        </button>
+        <button type="button" id="openEditorBtn" class="ctrl-btn" aria-label="Студия таймингов" title="Текст / Тайминг">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M7 15h4M13 15h4M7 11h10"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <section id="playlistModal" class="sheet" hidden aria-label="Плейлист">
+      <div class="sheet__header">
+        <h2>ПЛЕЙЛИСТ</h2>
+        <button type="button" class="sheet__close" data-close="playlistModal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="sheet__body">
+        <label class="upload-btn">
+          <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
+          + ЗАГРУЗИТЬ АУДИО (MP3, WAV, OGG, M4A)
+        </label>
+        <ul id="playlistList" class="playlist-list"></ul>
+      </div>
+    </section>
+
+    <section id="statsModal" class="sheet" hidden aria-label="Статистика прослушиваний">
+      <div class="sheet__header"><h2>МОЯ МУЗЫКА</h2><button type="button" class="sheet__close" data-close="statsModal" aria-label="Закрыть">&times;</button></div>
+      <div class="sheet__body"><p id="statsSummary" class="stats-summary"></p><ol id="statsList" class="stats-list"></ol></div>
+    </section>
+
+    <section id="editorModal" class="sheet sheet--bottom" hidden aria-label="Студия таймингов">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__header">
+        <h2>СТУДИЯ ТАЙМИНГОВ</h2>
+        <div class="studio-tabs" role="tablist">
+          <button type="button" id="tabStep1" class="studio-tab is-active" data-step="1">1. Ввод</button>
+          <button type="button" id="tabStep2" class="studio-tab" data-step="2">2. Отбивка</button>
+        </div>
+        <button type="button" class="sheet__close" data-close="editorModal" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div id="studioStep1" class="sheet__body">
+        <div class="offset-row">
+          <label for="offsetSlider">Сдвиг (Offset): <strong id="offsetValue">0.0s</strong></label>
+          <input type="range" id="offsetSlider" min="-3.0" max="3.0" step="0.1" value="0">
+        </div>
+        <button type="button" id="insertTimeBtn" class="action-btn">+ Вставить текущее время</button>
+        <label class="timing-help" for="songCatalogSelect">Или выберите песню из списка:</label>
+        <select id="songCatalogSelect" class="song-catalog-select">
+          <option value="">Использовать название аудиофайла</option>
+        </select>
+        <p class="timing-help">Сначала проверяется .lrc из папки репозитория, затем выполняется поиск в интернете. Аудио должно быть добавлено на этом устройстве.</p>
+        <button type="button" id="findSyncedLyricsBtn" class="action-btn action-btn--accent">Найти готовый таймлайн в интернете</button>
+        <p id="lyricsSearchStatus" class="timing-help" role="status" aria-live="polite" hidden></p>
+        <textarea id="lyricsInput" class="lyrics-textarea" placeholder="Пример:&#10;0:05 Первая строка&#10;0:10 Вторая строка&#10;14.5 - 18.0 Третья строка"></textarea>
+        <p class="timing-help">Вставьте синхронизированный .lrc. Метки вида [00:12.34] сохраняются, заголовок [offset:100] применяется в миллисекундах. Строки без меток не подгоняются автоматически. Проверка покажет метки вне трека и ошибки порядка.</p>
+        <p id="timingDiagnostics" class="timing-diagnostics" role="status" aria-live="polite" hidden></p>
+        <div class="editor-actions">
+          <button type="button" id="autoTimingBtn" class="action-btn" title="Создаёт примерные метки и заменяет текущие тайминги">Примерно расставить метки</button>
+          <button type="button" id="goToTapBtn" class="action-btn action-btn--accent">Перейти к ручной отбивке</button>
+          <button type="button" id="applyLrcBtn" class="action-btn action-btn--accent">Проверить и применить LRC</button>
+          <button type="button" id="exportLrcBtn" class="action-btn">Скачать .lrc</button>
+        </div>
+      </div>
+
+      <div id="studioStep2" class="sheet__body studio-step2" hidden>
+        <div class="studio-toolbar">
+          <button type="button" id="shiftMinusBtn" class="shift-btn">-0.2с</button>
+          <span id="studioProgress" class="studio-progress">0 / 0</span>
+          <button type="button" id="shiftPlusBtn" class="shift-btn">+0.2с</button>
+        </div>
+        <ul id="studioLinesList" class="studio-lines-list"></ul>
+        <div class="studio-bottom-actions">
+          <button type="button" id="stampLineBtn" class="stamp-btn">ЗАФИКСИРОВАТЬ СТРОКУ</button>
+          <button type="button" id="saveStudioBtn" class="save-studio-btn">Сохранить в трек</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

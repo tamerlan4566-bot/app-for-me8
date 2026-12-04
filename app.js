@@ -42,7 +42,8 @@
   const nextBtn = document.getElementById('nextBtn');
   const repeatBtn = document.getElementById('repeatBtn');
 
-  const openPlaylistBtn = document.getElementById('openPlaylistBtn');
+  const openQueueBtn = document.getElementById('openQueueBtn');
+  const openLibraryBtn = document.getElementById('openLibraryBtn');
   const openEditorBtn = document.getElementById('openEditorBtn');
   const playlistModal = document.getElementById('playlistModal');
   const editorModal = document.getElementById('editorModal');
@@ -1435,7 +1436,14 @@
       isScrubbing = false;
     });
 
-    openPlaylistBtn.addEventListener('click', () => {
+    openQueueBtn.addEventListener('click', () => {
+      libraryMode = 'queue';
+      renderPlaylist();
+      playlistModal.hidden = false;
+    });
+    openLibraryBtn.addEventListener('click', () => {
+      libraryMode = 'all';
+      renderPlaylist();
       playlistModal.hidden = false;
     });
     openEditorBtn.addEventListener('click', () => openStudio(1));

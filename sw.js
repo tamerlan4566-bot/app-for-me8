@@ -1,9 +1,10 @@
-const CACHE_NAME = 'mono-lrc-pwa-v22';
+const CACHE_NAME = 'mono-lrc-pwa-v23';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './sw.js',
   './manifest.json',
   './song-catalog.json',
   './icons/app-icon.svg'

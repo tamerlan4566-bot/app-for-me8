@@ -48,6 +48,13 @@ html, body {
   animation: radialDrift 10s ease-in-out infinite alternate;
 }
 
+.offline-menu-trigger { position:absolute; z-index:4; left:25%; top:30%; width:50%; height:40%; padding:0; border:0; background:transparent; opacity:0; cursor:default; }
+.top-bar { z-index:5; }
+.offline-menu__body p { margin:0; padding:12px 0; color:#bbb; border-bottom:1px solid var(--border); }
+.offline-menu__body strong { color:#fff; }
+.offline-menu__body #connectionStatus[data-status="offline"] { color:#ff9b87; }
+.offline-menu__body #connectionStatus[data-status="online"] { color:#8be8bb; }
+
 @keyframes radialDrift {
   0% { transform: scale(1) translateY(0); opacity: 0.9; }
   100% { transform: scale(1.08) translateY(-2%); opacity: 1; }

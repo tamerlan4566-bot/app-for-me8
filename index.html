@@ -17,6 +17,7 @@
   <div id="app" class="app" data-template="1">
     <div class="bg-radial" aria-hidden="true"></div>
     <div class="noise-layer" aria-hidden="true"></div>
+    <button type="button" id="offlineMenuTrigger" class="offline-menu-trigger" aria-label="Скрытое меню: нажмите по центру десять раз"></button>
     <div class="vignette-layer" aria-hidden="true"></div>
     <div class="vhs-scanlines" aria-hidden="true"></div>
     <div class="vhs-frame" aria-hidden="true">
@@ -193,6 +194,15 @@
     <section id="statsModal" class="sheet" hidden aria-label="Статистика прослушиваний">
       <div class="sheet__header"><h2>МОЯ МУЗЫКА</h2><button type="button" class="sheet__close" data-close="statsModal" aria-label="Закрыть">&times;</button></div>
       <div class="sheet__body"><p id="statsSummary" class="stats-summary"></p><ol id="statsList" class="stats-list"></ol></div>
+    </section>
+
+    <section id="offlineMenu" class="sheet" hidden aria-label="Офлайн и версия приложения">
+      <div class="sheet__header"><h2>РЕЖИМ ПРИЛОЖЕНИЯ</h2><button type="button" class="sheet__close" data-close="offlineMenu" aria-label="Закрыть">&times;</button></div>
+      <div class="sheet__body offline-menu__body">
+        <p>Версия обновления: <strong id="appVersion">v23</strong></p>
+        <p>Сейчас: <strong id="connectionStatus">Проверяем подключение…</strong></p>
+        <p class="timing-help">Без сети доступны ранее загруженные песни и сохранённые данные. Для первого запуска установите приложение при подключении к интернету.</p>
+      </div>
     </section>
 
     <section id="editorModal" class="sheet sheet--bottom" hidden aria-label="Студия таймингов">

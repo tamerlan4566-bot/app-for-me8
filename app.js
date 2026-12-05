@@ -85,6 +85,9 @@
   const templateModeBtn = document.getElementById('templateModeBtn');
   const templateModeLabel = document.getElementById('templateModeLabel');
   const statsModal = document.getElementById('statsModal');
+  const offlineMenu = document.getElementById('offlineMenu');
+  const connectionStatusEl = document.getElementById('connectionStatus');
+  const offlineMenuTrigger = document.getElementById('offlineMenuTrigger');
   const statsSummaryEl = document.getElementById('statsSummary');
   const statsListEl = document.getElementById('statsList');
 
@@ -103,6 +106,8 @@
   let favorites = new Set();
   let queueIds = [];
   let isScrubbing = false;
+  let centerTapCount = 0;
+  let centerTapTimer = null;
 
   let audioCtx = null;
   let analyser = null;
@@ -757,6 +762,7 @@
       const selectBtn = document.createElement('button');
       selectBtn.type = 'button';
       selectBtn.className = 'playlist-item__select';
+    selectBtn.setAttribute('aria-label', `Воспроизвести: ${track.title} — ${track.artist || 'Local Audio'}`);
       const details = document.createElement('span');
       details.className = 'playlist-item__details';
       const title = document.createElement('span');
@@ -772,8 +778,8 @@
       details.append(title, artist, badge);
       selectBtn.appendChild(details);
       selectBtn.addEventListener('click', () => {
-        loadTrack(idx, true);
         playlistModal.hidden = true;
+        loadTrack(idx, true);
       });
 
       const delBtn = document.createElement('button');
@@ -1108,7 +1114,14 @@
 
     const shouldPlay = typeof forceState === 'boolean' ? forceState : audio.paused;
     if (shouldPlay) {
-      await audio.play().catch(() => {});
+      try {
+        await audio.play();
+      } catch (error) {
+        console.warn('Не удалось начать воспроизведение:', error);
+        playlistModal.hidden = false;
+        playlistCountEl.textContent = 'Браузер не запустил песню. Нажмите на неё ещё раз.';
+        renderPlaylist();
+      }
     } else {
       audio.pause();
     }
@@ -1330,6 +1343,12 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll('[data-close]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const modal = document.getElementById(button.dataset.close);
+        if (modal) modal.hidden = true;
+      });
+    });
     templateModeBtn.addEventListener('click', () => {
       const pickerOpen = appEl.dataset.templatePicker !== 'true';
       appEl.dataset.templatePicker = String(pickerOpen);
@@ -1342,6 +1361,26 @@
       libraryMode = tab.dataset.libraryMode;
       renderPlaylist();
     }));
+
+    const updateConnectionStatus = () => {
+      const online = navigator.onLine;
+      connectionStatusEl.textContent = online ? 'Онлайн' : 'Офлайн';
+      connectionStatusEl.dataset.status = online ? 'online' : 'offline';
+    };
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    updateConnectionStatus();
+
+    offlineMenuTrigger.addEventListener('click', () => {
+      centerTapCount += 1;
+      clearTimeout(centerTapTimer);
+      centerTapTimer = setTimeout(() => { centerTapCount = 0; }, 1600);
+      if (centerTapCount >= 10) {
+        centerTapCount = 0;
+        offlineMenu.hidden = false;
+        updateConnectionStatus();
+      }
+    });
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((eventName) => {
       albumLyricsListEl.addEventListener(eventName, () => { albumFollowPlayback = false; }, { passive: true });
     });
